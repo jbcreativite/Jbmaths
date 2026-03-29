@@ -1,1 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LaTeX Dynamique avec Slider</title>
+    
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding-top: 50px; }
+        .slider-container { margin-top: 30px; padding: 20px; background-color: #f4f4f9; border-radius: 8px; display: inline-block;}
+        input[type="range"] { width: 300px; cursor: pointer; }
+        /* On fixe une hauteur minimum pour éviter que la page saute au recalcul */
+        #equation-display { min-height: 80px; font-size: 1.2em; } 
+    </style>
+</head>
+<body>
+
+    <h1>Fonction polynomiale interactive</h1>
+
+    <div id="equation-display">
+        $$ f(x) = x^2 $$
+    </div>
+
+    <div class="slider-container">
+        <label for="puissance-slider">
+            Valeur de la puissance (n) : <strong id="valeur-n">2</strong>
+        </label>
+        <br><br>
+        <input type="range" id="puissance-slider" min="1" max="10" value="2" step="1">
+    </div>
+
+    <script>
+        const slider = document.getElementById('puissance-slider');
+        const affichageValeur = document.getElementById('valeur-n');
+        const affichageEquation = document.getElementById('equation-display');
+
+        // Quand on bouge le slider...
+        slider.addEventListener('input', function() {
+            const n = slider.value;
+            
+            // On met à jour le texte du chiffre au-dessus du slider
+            affichageValeur.textContent = n; 
+
+            // On écrit le nouveau code LaTeX brut en injectant la valeur de n
+            affichageEquation.innerHTML = '$$ f(x) = x^{' + n + '} $$';
+
+            // IMPORTANT : On demande à MathJax de recalculer l'affichage pour cette zone.
+            // On utilise "Promise" pour éviter les bugs si l'utilisateur bouge le slider très vite.
+            MathJax.typesetClear([affichageEquation]);
+            MathJax.typesetPromise([affichageEquation]).catch(function (err) {
+                console.error('Erreur MathJax:', err.message);
+            });
+        });
+    </script>
+
+</body>
+</html>
